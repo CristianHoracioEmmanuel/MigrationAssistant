@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+*.user
+*.suo
+TestResults/
+.coverage/
+artifacts/

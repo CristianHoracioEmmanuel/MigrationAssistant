@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: migration-assistant-postgres
+    environment:
+      POSTGRES_DB: migrationassistant
+      POSTGRES_USER: migrationassistant
+      POSTGRES_PASSWORD: local_dev_password_change_me
+    ports:
+      - "5432:5432"
+    volumes:
+      - migrationassistant_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U migrationassistant -d migrationassistant"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  migrationassistant_data:
