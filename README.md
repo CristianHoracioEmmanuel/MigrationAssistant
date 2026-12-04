@@ -7,6 +7,34 @@
 ![Architecture](https://img.shields.io/badge/Architecture-Clean%20Architecture-blue)
 ![Status](https://img.shields.io/badge/Status-Portfolio%20MVP-orange)
 
+## Try the included legacy project
+
+Use the files in [`samples/LegacySample`](samples/LegacySample) to run the same analysis and migration-planning workflow locally. From the repository root, complete [local setup](#6-run-locally), then start the API on a fixed port:
+
+```powershell
+dotnet run --project src/MigrationAssistant.Api --no-launch-profile -- --urls http://localhost:5000
+```
+
+In a second PowerShell window at the repository root:
+
+```powershell
+$api = 'http://localhost:5000'
+$zip = Join-Path ([System.IO.Path]::GetTempPath()) ('legacy-sample-' + [guid]::NewGuid() + '.zip')
+Compress-Archive -Path samples/LegacySample/* -DestinationPath $zip
+try {
+    $analysis = curl.exe --fail-with-body --silent --show-error -F "file=@$zip" "$api/api/v1/projects/analyze"
+    if ($LASTEXITCODE -ne 0) { throw ($analysis -join "`n") }
+    $report = $analysis | ConvertFrom-Json
+    $report.issues | Format-Table code, filePath, line, evidence
+    curl.exe --fail-with-body --silent --show-error -X POST "$api/api/v1/analyses/$($report.analysisId)/migration-plan"
+    if ($LASTEXITCODE -ne 0) { throw "Could not generate the migration plan." }
+} finally {
+    Remove-Item -LiteralPath $zip
+}
+```
+
+The first request uploads the sample and prints its findings. The second uses the returned analysis ID to generate an ordered migration plan.
+
 ## 1. Overview
 
 Migration Assistant is a backend service designed to help developers understand the work involved in modernizing an existing .NET codebase.
@@ -124,7 +152,7 @@ dotnet --info
 ### Step 1 — Clone
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/MigrationAssistant.git
+git clone https://github.com/CristianHoracioEmmanuel/MigrationAssistant.git
 cd MigrationAssistant
 ```
 
